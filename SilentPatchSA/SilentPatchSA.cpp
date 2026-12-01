@@ -5929,7 +5929,7 @@ BOOL InjectDelayedPatches_10()
 
 		// Moonphases
 		// Not taking effect with new skygfx since aap has it too now
-		if ( !bSAMP && MoonphasesFix::HasGameBindings() && !ModCompat::SkyGfx::PatchesMoonphases( skygfxModule ) )
+		if ( !bSAMP && GetPrivateProfileIntW(L"SilentPatch", L"RestoreMoonPhases", 1, wcModulePath) != 0 && MoonphasesFix::HasGameBindings() && !ModCompat::SkyGfx::PatchesMoonphases( skygfxModule ) )
 		{
 			using namespace MoonphasesFix;
 
@@ -7044,6 +7044,10 @@ static char		aNoDesktopMode[64];
 
 void Patch_SA_10(HINSTANCE hInstance)
 {
+	wchar_t wcModulePath[MAX_PATH];
+	GetModuleFileNameW(reinterpret_cast<HMODULE>(&__ImageBase), wcModulePath, _countof(wcModulePath) - 3);
+	PathRenameExtensionW(wcModulePath, L".ini");
+
 	using namespace Memory;
 
 #if MEM_VALIDATORS
@@ -7832,6 +7836,7 @@ void Patch_SA_10(HINSTANCE hInstance)
 
 
 	// Re-introduce corona rotation on PC, like it is in III/VC/SA PS2
+	if (GetPrivateProfileIntW(L"SilentPatch", L"RestoreCoronaRotation", 1, wcModulePath) != 0)
 	{
 		using namespace CoronaRotationFix;
 
@@ -8100,6 +8105,7 @@ void Patch_SA_10(HINSTANCE hInstance)
 
 
 	// Fixed falling stars rendering black
+	if (GetPrivateProfileIntW(L"SilentPatch", L"FixFallingStarsRendering", 1, wcModulePath) != 0)
 	{
 		using namespace ShootingStarsFix;
 
@@ -9451,6 +9457,10 @@ void Patch_SA_Steam()
 
 void Patch_SA_NewBinaries_Common(HINSTANCE hInstance)
 {
+	wchar_t wcModulePath[MAX_PATH];
+	GetModuleFileNameW(reinterpret_cast<HMODULE>(&__ImageBase), wcModulePath, _countof(wcModulePath) - 3);
+	PathRenameExtensionW(wcModulePath, L".ini");
+
 	using namespace Memory;
 	using namespace hook::txn;
 
@@ -10289,7 +10299,7 @@ void Patch_SA_NewBinaries_Common(HINSTANCE hInstance)
 
 
 	// Re-introduce corona rotation on PC, like it is in III/VC/SA PS2
-	try
+	if (GetPrivateProfileIntW(L"SilentPatch", L"RestoreCoronaRotation", 1, wcModulePath) != 0) try
 	{
 		using namespace CoronaRotationFix;
 
@@ -10616,7 +10626,7 @@ void Patch_SA_NewBinaries_Common(HINSTANCE hInstance)
 
 
 	// Fixed falling stars rendering black
-	try
+	if (GetPrivateProfileIntW(L"SilentPatch", L"FixFallingStarsRendering", 1, wcModulePath) != 0) try
 	{
 		using namespace ShootingStarsFix;
 
